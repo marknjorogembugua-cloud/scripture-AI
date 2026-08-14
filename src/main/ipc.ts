@@ -2,6 +2,7 @@ import { ipcMain, screen, type BrowserWindow } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { IPC_INVOKE, IPC_EVENT } from '@shared/ipcContract'
 import type {
+  AppSettings,
   DisplayInfo,
   TranscriptSegment,
   VerseCandidate,
@@ -14,6 +15,7 @@ import { findQuotedVerses, prewarmQuoteIndex } from '@shared/scripture/quoteInde
 import { lookupVerse } from '@shared/bible/lookup'
 import { ensureModel } from './whisper/modelManager'
 import { WhisperEngine } from './whisper/engine'
+import { loadSettings, saveSettings } from './settingsStore'
 
 function verseKey(ref: VerseRef): string {
   return `${ref.book} ${ref.chapter}:${ref.verseStart}`
@@ -33,6 +35,45 @@ export function registerIpcHandlers(deps: Deps): void {
   // work — defer it a tick so it doesn't delay the windows appearing, and
   // kick it off now rather than waiting for the first transcript segment.
   setImmediate(prewarmQuoteIndex)
+
+  // Loaded lazily (not awaited up front) so window creation isn't blocked
+  // on disk I/O; every access goes through getOrLoadSettings, which caches
+  // after the first read.
+  let settingsCache: AppSettings | null = null
+  let settingsLoadPromise: Promise<AppSettings> | null = null
+
+  async function getOrLoadSettings(): Promise<AppSettings> {
+    if (settingsCache) return settingsCache
+    if (!settingsLoadPromise) settingsLoadPromise = loadSettings()
+    settingsCache = await settingsLoadPromise
+    return settingsCache
+  }
+
+  function applyWindowTitles(settings: AppSettings): void {
+    const suffix = settings.churchName ? `${settings.churchName} — ` : ''
+    deps.getControlWindow()?.setTitle(`${suffix}Scripture AI — Control`)
+    deps.getDisplayWindow()?.setTitle(`${suffix}Scripture AI — Display`)
+  }
+
+  ipcMain.handle(IPC_INVOKE.getSettings, async (): Promise<AppSettings> => {
+    const settings = await getOrLoadSettings()
+    applyWindowTitles(settings)
+    return settings
+  })
+
+  ipcMain.handle(
+    IPC_INVOKE.updateSettings,
+    async (_event, patch: Partial<AppSettings>): Promise<AppSettings> => {
+      const current = await getOrLoadSettings()
+      const next: AppSettings = { ...current, ...patch }
+      settingsCache = next
+      await saveSettings(next)
+      applyWindowTitles(next)
+      deps.getControlWindow()?.webContents.send(IPC_EVENT.settingsChanged, next)
+      deps.getDisplayWindow()?.webContents.send(IPC_EVENT.settingsChanged, next)
+      return next
+    }
+  )
 
   ipcMain.handle(IPC_INVOKE.ensureModel, async (_event, model: WhisperModelSize) => {
     const path = await ensureModel(model, (progress) => {

@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC_INVOKE, IPC_EVENT } from '@shared/ipcContract'
 import type {
+  AppSettings,
   DisplayInfo,
   ModelDownloadProgress,
   TranscriptSegment,
@@ -38,6 +39,11 @@ const controlApi = {
     ipcRenderer.invoke(IPC_INVOKE.pushVerseToDisplay, verse),
 
   clearDisplay: (): Promise<void> => ipcRenderer.invoke(IPC_INVOKE.clearDisplay),
+
+  getSettings: (): Promise<AppSettings> => ipcRenderer.invoke(IPC_INVOKE.getSettings),
+
+  updateSettings: (patch: Partial<AppSettings>): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC_INVOKE.updateSettings, patch),
 
   onTranscriptSegment: (callback: (segment: TranscriptSegment) => void): (() => void) =>
     subscribe(IPC_EVENT.transcriptSegment, callback),

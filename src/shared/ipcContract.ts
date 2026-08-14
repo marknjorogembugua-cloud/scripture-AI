@@ -46,6 +46,19 @@ export interface DisplayInfo {
   isPrimary: boolean
 }
 
+// Persisted operator preferences — survive app restarts (see main/settingsStore.ts).
+export interface AppSettings {
+  churchName: string
+  whisperModel: WhisperModelSize
+  autoDisplay: boolean
+  displayId: number | null
+  selectedDeviceId: string
+  // Preset id from shared/theme/presets.ts, or 'custom' to use customBackgroundImage.
+  themeId: string
+  // Data URL of an operator-uploaded background image, only used when themeId === 'custom'.
+  customBackgroundImage: string | null
+}
+
 // Request/response channels: ipcRenderer.invoke <-> ipcMain.handle
 export const IPC_INVOKE = {
   ensureModel: 'scripture-ai:ensure-model', // (model: WhisperModelSize) -> string (local file path)
@@ -55,7 +68,9 @@ export const IPC_INVOKE = {
   setDisplayTarget: 'scripture-ai:set-display-target', // (displayId: number) -> void
   pushVerseToDisplay: 'scripture-ai:push-verse', // (VerseText) -> void
   clearDisplay: 'scripture-ai:clear-display', // () -> void
-  setListening: 'scripture-ai:set-listening' // (boolean) -> void, gates whether audio chunks are transcribed
+  setListening: 'scripture-ai:set-listening', // (boolean) -> void, gates whether audio chunks are transcribed
+  getSettings: 'scripture-ai:get-settings', // () -> AppSettings
+  updateSettings: 'scripture-ai:update-settings' // (Partial<AppSettings>) -> AppSettings, merges + persists
 } as const
 
 // Fire-and-forget: main -> renderer, via webContents.send / ipcRenderer.on
@@ -67,5 +82,8 @@ export const IPC_EVENT = {
 
   // -> display window
   versePushed: 'scripture-ai:verse-pushed', // VerseText
-  displayCleared: 'scripture-ai:display-cleared' // void
+  displayCleared: 'scripture-ai:display-cleared', // void
+
+  // -> both windows
+  settingsChanged: 'scripture-ai:settings-changed' // AppSettings
 } as const

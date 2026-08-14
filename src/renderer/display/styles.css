@@ -21,6 +21,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 6vw;
+  background: #000000;
+  transition: background 0.6s ease;
 }
 
 .verse-card {
@@ -36,7 +38,7 @@ body {
 }
 
 .verse-text {
-  color: #ffffff;
+  color: var(--verse-color, #ffffff);
   font-size: 4.2vw;
   line-height: 1.4;
   margin: 0 0 2vw;
@@ -45,7 +47,7 @@ body {
 }
 
 .verse-reference {
-  color: #f0c04a;
+  color: var(--reference-color, #f0c04a);
   font-size: 2vw;
   font-weight: 600;
   margin: 0;
@@ -53,7 +55,41 @@ body {
 }
 
 .translation {
-  color: #c9c9c9;
+  color: var(--translation-color, #c9c9c9);
   font-weight: 400;
   font-size: 0.7em;
+}
+
+.idle-card {
+  text-align: center;
+  opacity: 0;
+  animation: idle-fade-in 1.2s ease forwards;
+}
+
+.idle-church-name {
+  color: var(--verse-color, #e7e9ee);
+  font-size: 2.6vw;
+  font-weight: 600;
+  margin: 0 0 0.8vw;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.idle-hint {
+  color: var(--reference-color, #6b7280);
+  font-size: 1.1vw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0;
+  opacity: 0.75;
+}
+
+@keyframes idle-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

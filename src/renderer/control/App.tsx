@@ -41,26 +41,53 @@ export function App() {
   const [listening, setListeningState] = useState(false)
   const [captureError, setCaptureError] = useState<string | null>(null)
 
+  const [churchName, setChurchName] = useState('')
+  const [themeId, setThemeId] = useState('classicBlack')
+  const [customBackgroundImage, setCustomBackgroundImage] = useState<string | null>(null)
+
+  const [liveVerse, setLiveVerse] = useState<VerseText | null>(null)
+
   const captureRef = useRef<CaptureHandle | null>(null)
 
   const refreshDevices = useCallback(() => {
     listAudioInputDevices().then(setDevices).catch(console.error)
   }, [])
 
+  // Uses the functional form of setSelectedDisplayId (rather than reading
+  // the selectedDisplayId variable) so this only-auto-pick-if-nothing's-set
+  // logic keeps working correctly no matter when it's called — including
+  // from the "Refresh" button long after mount, when a plain closure over
+  // selectedDisplayId would still see its initial (null) value.
   const refreshDisplays = useCallback(() => {
     api.listDisplays().then((list) => {
       setDisplays(list)
-      if (selectedDisplayId === null) {
+      setSelectedDisplayId((prev) => {
+        if (prev !== null) return prev
         const external = list.find((d) => !d.isPrimary) ?? list[0]
-        if (external) setSelectedDisplayId(external.id)
+        return external ? external.id : prev
+      })
+    })
+  }, [])
+
+  // Restores persisted settings once on mount, then refreshes the display
+  // list — refreshDisplays only auto-picks a display when nothing was
+  // restored, so this ordering matters.
+  useEffect(() => {
+    api.getSettings().then((settings) => {
+      setChurchName(settings.churchName)
+      setModelSize(settings.whisperModel)
+      setAutoDisplay(settings.autoDisplay)
+      setSelectedDeviceId(settings.selectedDeviceId)
+      setThemeId(settings.themeId)
+      setCustomBackgroundImage(settings.customBackgroundImage)
+      if (settings.displayId !== null) {
+        setSelectedDisplayId(settings.displayId)
+        api.setDisplayTarget(settings.displayId)
       }
+      refreshDisplays()
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    refreshDisplays()
-  }, [refreshDisplays])
 
   useEffect(() => {
     const offSegment = api.onTranscriptSegment((segment) => {
@@ -78,6 +105,12 @@ export function App() {
 
   const pushToDisplay = useCallback((verse: VerseText) => {
     api.pushVerseToDisplay(verse)
+    setLiveVerse(verse)
+  }, [])
+
+  const handleClearDisplay = useCallback(() => {
+    api.clearDisplay()
+    setLiveVerse(null)
   }, [])
 
   useEffect(() => {
@@ -143,13 +176,64 @@ export function App() {
   async function handleSelectDisplay(id: number): Promise<void> {
     setSelectedDisplayId(id)
     await api.setDisplayTarget(id)
+    await api.updateSettings({ displayId: id })
+  }
+
+  function handleSelectDevice(id: string): void {
+    setSelectedDeviceId(id)
+    api.updateSettings({ selectedDeviceId: id })
+  }
+
+  function handleSelectModelSize(size: WhisperModelSize): void {
+    setModelSize(size)
+    api.updateSettings({ whisperModel: size })
+  }
+
+  function handleToggleAutoDisplay(value: boolean): void {
+    setAutoDisplay(value)
+    api.updateSettings({ autoDisplay: value })
+  }
+
+  function handleChurchNameCommit(name: string): void {
+    api.updateSettings({ churchName: name })
+  }
+
+  function handleSelectTheme(id: string): void {
+    setThemeId(id)
+    api.updateSettings({ themeId: id })
+  }
+
+  function handleSelectCustomImage(dataUrl: string): void {
+    setThemeId('custom')
+    setCustomBackgroundImage(dataUrl)
+    api.updateSettings({ themeId: 'custom', customBackgroundImage: dataUrl })
   }
 
   return (
     <div className="app-shell">
       <header>
-        <h1>Scripture AI</h1>
-        <p className="subtitle">Live scripture detection for church services</p>
+        <div className="header-top">
+          <div>
+            <h1>{churchName || 'Scripture AI'}</h1>
+            <p className="subtitle">
+              {churchName ? 'Scripture AI — ' : ''}
+              Live scripture detection for church services
+            </p>
+          </div>
+          <span className={`status-pill ${listening ? 'live' : 'idle'}`}>
+            <span className="status-dot" />
+            {listening ? 'Listening' : 'Idle'}
+          </span>
+        </div>
+        <div className="now-showing">
+          <span className="now-showing-label">Now Showing</span>
+          <span className="now-showing-value">
+            {liveVerse ? liveVerse.reference : 'Nothing on the projector'}
+          </span>
+          <button onClick={handleClearDisplay} disabled={!liveVerse}>
+            Clear
+          </button>
+        </div>
       </header>
       <div className="app-grid">
         <div className="app-column">
@@ -165,12 +249,15 @@ export function App() {
         </div>
         <div className="app-column">
           <SettingsPanel
+            churchName={churchName}
+            onChangeChurchName={setChurchName}
+            onCommitChurchName={handleChurchNameCommit}
             devices={devices}
             onRefreshDevices={refreshDevices}
             selectedDeviceId={selectedDeviceId}
-            onSelectDevice={setSelectedDeviceId}
+            onSelectDevice={handleSelectDevice}
             modelSize={modelSize}
-            onSelectModelSize={setModelSize}
+            onSelectModelSize={handleSelectModelSize}
             modelStatus={modelStatus}
             modelProgress={modelProgress}
             onLoadModel={handleLoadModel}
@@ -179,7 +266,11 @@ export function App() {
             selectedDisplayId={selectedDisplayId}
             onSelectDisplay={handleSelectDisplay}
             autoDisplay={autoDisplay}
-            onToggleAutoDisplay={setAutoDisplay}
+            onToggleAutoDisplay={handleToggleAutoDisplay}
+            themeId={themeId}
+            customBackgroundImage={customBackgroundImage}
+            onSelectTheme={handleSelectTheme}
+            onSelectCustomImage={handleSelectCustomImage}
             listening={listening}
             onToggleListening={handleToggleListening}
             captureError={captureError}

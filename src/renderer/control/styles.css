@@ -20,6 +20,13 @@ header {
   border-bottom: 1px solid #2a2d34;
 }
 
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 header h1 {
   margin: 0;
   font-size: 20px;
@@ -29,6 +36,78 @@ header h1 {
   margin: 4px 0 0;
   color: #9aa0ab;
   font-size: 13px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: #22262e;
+  color: #9aa0ab;
+  border: 1px solid #383c45;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6b7280;
+}
+
+.status-pill.live {
+  background: #1c3327;
+  color: #4caf7d;
+  border-color: #2b5942;
+}
+
+.status-pill.live .status-dot {
+  background: #4caf7d;
+  animation: status-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 125, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(76, 175, 125, 0);
+  }
+}
+
+.now-showing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #1b1e24;
+  border: 1px solid #2a2d34;
+  border-radius: 8px;
+}
+
+.now-showing-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.now-showing-value {
+  flex: 1;
+  font-size: 13px;
+  color: #e7e9ee;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-grid {
@@ -200,6 +279,10 @@ input {
   font-size: 13px;
 }
 
+.settings-panel {
+  overflow-y: auto;
+}
+
 .settings-panel label {
   display: block;
   margin-bottom: 14px;
@@ -215,6 +298,95 @@ input {
 
 .settings-panel select {
   flex: 1;
+}
+
+.settings-panel input[type='text'] {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.settings-section {
+  padding: 14px 0;
+  border-top: 1px solid #2a2d34;
+}
+
+.settings-section:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.settings-section h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.settings-section > button {
+  width: 100%;
+}
+
+.theme-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.theme-swatch {
+  height: 52px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  outline: 1px solid #383c45;
+  outline-offset: -1px;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.theme-swatch.selected {
+  border-color: #3b6fe0;
+}
+
+.theme-swatch-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.custom-swatch {
+  background: #22262e;
+}
+
+.link-button {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #7fa8ff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .checkbox-row {
