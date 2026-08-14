@@ -1,0 +1,51 @@
+{
+  "name": "scripture-ai",
+  "version": "0.1.0",
+  "description": "Live scripture detector for churches — transcribes sermon audio locally and pushes detected verses to a projector display",
+  "main": "./out/main/index.js",
+  "author": "",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "dist": "electron-vite build && electron-builder"
+  },
+  "dependencies": {
+    "whisper-node-addon": "^1.0.2",
+    "world-english-bible": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^43.4.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.10"
+  },
+  "build": {
+    "appId": "org.scriptureai.app",
+    "productName": "Scripture AI",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "asar": false,
+    "linux": {
+      "target": ["AppImage"],
+      "category": "AudioVideo",
+      "executableName": "scripture-ai"
+    }
+  }
+}
