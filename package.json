@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Live scripture detector for churches — transcribes sermon audio locally and pushes detected verses to a projector display",
   "main": "./out/main/index.js",
-  "author": "",
+  "author": "Terabyte_404",
   "private": true,
   "type": "module",
   "scripts": {

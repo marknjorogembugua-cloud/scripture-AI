@@ -277,6 +277,7 @@ export function App() {
           />
         </div>
       </div>
+      <footer className="app-footer">Scripture AI — made by Terabyte_404</footer>
     </div>
   )
 }
